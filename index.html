@@ -3,438 +3,899 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ダニエル電池 可視化教材 v20 - 1秒1分表示</title>
+<title>ダニエル電池 可視化教材 v37 Zero Concentration</title>
 <style>
-:root{
-  --bg:#f4f1e8;--card:#fffaf0;--ink:#2f2b25;--muted:#6f685e;--line:#d6cbb8;
-  --cu:#276fbf;--zn:#6f7f8f;--so4:#7b61b7;--electron:#ffd24a;
-  --metal-cu:#b86a36;--metal-zn:#8c98a5;--ok:#eaffed;--warn:#fff6df;--bad:#fff0f0;
-}
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;background:linear-gradient(#f8f3e7,#efe7d6);color:var(--ink)}
-header{padding:14px 12px 6px;text-align:center}
-h1{margin:0;font-size:clamp(22px,3vw,36px);letter-spacing:.04em}.sub{color:var(--muted);font-size:14px;margin-top:3px}
-main{max-width:1240px;margin:0 auto;padding:10px;display:grid;grid-template-columns:330px minmax(0,1fr);gap:12px}
-@media(max-width:900px){main{grid-template-columns:1fr}}
-.panel,.stage{background:rgba(255,250,240,.95);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 22px rgba(50,35,10,.08)}
-.panel{padding:13px}.stage{padding:12px;overflow:hidden}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ctrl{margin:9px 0}.ctrl label{display:block;font-weight:800;margin-bottom:5px;font-size:14px}.ctrl small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
-select,input[type=range]{width:100%;accent-color:#7b6540}.conc{display:flex;align-items:center;gap:6px;font-size:12px}.pill{display:inline-block;padding:3px 8px;border-radius:99px;background:#ede1ca;font-weight:800;font-size:12px}.btns{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.btn{border:0;border-radius:11px;padding:9px 11px;background:#3f3428;color:white;font-weight:800;cursor:pointer}.btn.secondary{background:#766958}.btn.toggle{background:#516b4d}.btn.off{background:#9a8f7c;color:#211}.presetBtns .btn{transition:background .18s ease, transform .12s ease, box-shadow .18s ease, outline-color .18s ease}.presetBtns .btn.active{background:#2f6f46;color:#fff;box-shadow:0 0 0 3px rgba(47,111,70,.20),0 6px 14px rgba(47,111,70,.22);outline:2px solid #8ed09c;transform:translateY(-1px)}.presetBtns .btn.active small{color:#f2fff4}
-.meters{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}@media(max-width:720px){.meters{grid-template-columns:repeat(2,1fr)}}.meter{background:#fffdf8;border:1px solid var(--line);border-radius:13px;padding:8px;text-align:center}.meter b{display:block;font-size:clamp(16px,2.2vw,24px)}.meter span{font-size:12px;color:var(--muted)}
-#canvasWrap{position:relative;width:100%;height:clamp(390px,58vh,540px);background:linear-gradient(#fffaf0,#f0eadb);border-radius:15px;border:1px solid var(--line);overflow:hidden}
-/* 1つのビーカー */
-.beaker{position:absolute;left:8%;right:8%;bottom:34px;height:62%;border:4px solid #6d5f4c;border-top:0;border-radius:0 0 30px 30px;overflow:hidden;background:rgba(255,255,255,.35)}
-.solutionHalf{position:absolute;bottom:0;width:50%;height:84%;border-top:2px solid rgba(109,95,76,.35)}
-.solutionHalf.left{left:0}.solutionHalf.right{right:0}
-.solutionHalf.cu{background:rgba(45,126,216,.28)}.solutionHalf.zn{background:rgba(150,165,178,.16)}
-.solutionHalf::after{content:attr(data-tone);position:absolute;left:8px;bottom:8px;font-size:12px;font-weight:900;background:rgba(255,250,240,.82);border:1px solid rgba(109,95,76,.25);border-radius:999px;padding:3px 8px;color:#2f2b25}
-.centerMembrane{position:absolute;left:50%;bottom:0;width:18px;height:94%;transform:translateX(-50%);background:repeating-linear-gradient(90deg,rgba(210,235,255,.75),rgba(210,235,255,.75) 4px,rgba(255,255,255,.75) 4px,rgba(255,255,255,.75) 8px);border:2px solid #90a9b8;border-radius:10px;box-shadow:0 0 0 3px rgba(255,255,255,.35);z-index:5}.membraneText{position:absolute;left:50%;top:28%;transform:translateX(-50%);font-size:12px;font-weight:900;background:rgba(255,250,240,.92);padding:3px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap;z-index:8}
-.plate{position:absolute;bottom:0;width:5.8%;height:57%;border-radius:8px 8px 0 0;box-shadow:inset 0 0 8px rgba(0,0,0,.26);z-index:6}.plate.left{left:25%}.plate.right{right:25%}.plate.cu{background:linear-gradient(90deg,#8e4825,#d48650,#8e4825)}.plate.zn{background:linear-gradient(90deg,#65707a,#cbd2d6,#65707a)}
-.label{position:absolute;top:8px;background:rgba(255,250,240,.94);border:1px solid var(--line);border-radius:10px;padding:5px 7px;font-weight:800;font-size:12px;line-height:1.35;z-index:9}.label.left{left:10px}.label.right{right:10px;text-align:right}
-.wire{position:absolute;left:24%;right:24%;top:9%;height:4px;background:#2f2b25}.wire:before,.wire:after{content:"";position:absolute;top:0;width:4px;height:118px;background:#2f2b25}.wire:before{left:0}.wire:after{right:0}.voltmeter{position:absolute;left:50%;top:3%;transform:translateX(-50%);background:#2f2b25;color:white;border-radius:13px;padding:7px 14px;font-weight:900;min-width:116px;text-align:center}.particle{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;will-change:transform;box-shadow:0 1px 4px rgba(0,0,0,.14);z-index:10}.cuIon{background:var(--cu);color:white;width:24px;height:24px}.znIon{background:var(--zn);color:white;width:24px;height:24px}.so4Ion{background:var(--so4);color:white;width:30px;height:20px;border-radius:10px}.electron{background:var(--electron);color:#3a2a00;width:18px;height:18px}.arrow{position:absolute;padding:4px 8px;border-radius:99px;background:rgba(255,250,240,.92);border:1px solid var(--line);font-weight:900;font-size:12px;z-index:12}.pausedOverlay{position:absolute;inset:0;background:rgba(255,250,240,.66);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;color:#4b4032;text-align:center;pointer-events:none;z-index:20}.hidden{display:none!important}
-.explain{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:9px}@media(max-width:760px){.explain{grid-template-columns:1fr}}
-.optPanel{margin-top:9px;background:#fffdf8;border:1px solid var(--line);border-radius:13px;padding:10px}.optPanel h3{margin:0 0 6px;font-size:15px}.optGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.optCard{border:1px solid var(--line);border-radius:10px;padding:8px;background:#fffaf0}.optCard b{display:block}.optNote{font-size:13px;line-height:1.45;color:var(--muted);margin-top:6px}.recommend{border-color:#89bd91;background:var(--ok)}.box{background:#fffdf8;border:1px solid var(--line);border-radius:13px;padding:10px}.box h3{margin:0 0 5px;font-size:15px}.box p{margin:4px 0;line-height:1.5;font-size:14px}.warn{border-color:#d59c55;background:var(--warn)}.ok{border-color:#89bd91;background:var(--ok)}.bad{border-color:#d68a8a;background:var(--bad)}.legend{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.legend span{font-size:12px}.tiny{font-size:12px;color:var(--muted);line-height:1.45}
+  :root{
+    --bg:#eef4fb; --panel:#ffffff; --ink:#1f2937; --muted:#64748b;
+    --blue:#2f80ed; --zinc:#8aa0b8; --copper:#b66a2c; --so4:#7c3aed;
+    --good:#16a34a; --warn:#f59e0b; --bad:#dc2626; --line:#cbd5e1;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+  .wrap{max-width:1180px;margin:0 auto;padding:14px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  h1{font-size:24px;margin:0;font-weight:800;letter-spacing:.02em}
+  .topControls{display:flex;gap:8px;flex-wrap:wrap}
+  button{border:0;border-radius:999px;padding:9px 14px;font-weight:700;background:#e2e8f0;color:#0f172a;cursor:pointer;box-shadow:0 1px 2px #0002}
+  button.active{background:#22c55e;color:white}
+  button.primary{background:#2563eb;color:white}
+  button.warn{background:#f97316;color:white}
+  .grid{display:grid;grid-template-columns:290px 1fr 320px;gap:12px;align-items:start}
+  .card{background:var(--panel);border:1px solid #dbe3ee;border-radius:18px;box-shadow:0 8px 20px #1e293b12;padding:14px}
+  .card h2{font-size:16px;margin:0 0 10px;border-left:5px solid var(--blue);padding-left:8px}
+  .controlGroup{margin-bottom:14px}
+  label{display:block;font-size:13px;color:var(--muted);font-weight:700;margin-bottom:6px}
+  select,input[type=range]{width:100%}
+  select{padding:9px;border:1px solid #cbd5e1;border-radius:10px;background:white;font-weight:700}
+  .rangeRow{display:flex;align-items:center;gap:8px}
+  .rangeRow output{min-width:70px;text-align:right;font-weight:800;color:#0f172a}
+  input[type=range]{accent-color:#2563eb}
+  .statusBox{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .meter{background:#f8fafc;border:1px solid #dbe3ee;border-radius:14px;padding:9px}
+  .meter .k{font-size:11px;color:var(--muted);font-weight:700}.meter .v{font-size:18px;font-weight:900;margin-top:3px}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.tag{font-size:12px;font-weight:800;border-radius:999px;padding:5px 9px;background:#e2e8f0}.tag.good{background:#dcfce7;color:#166534}.tag.warn{background:#fef3c7;color:#92400e}.tag.bad{background:#fee2e2;color:#991b1b}
+  .simCard{padding:10px}
+  canvas{display:block;width:100%;height:auto;border-radius:16px;background:#f8fbff;border:1px solid #dbe3ee}
+  .legend{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;font-size:12px;color:#475569;margin-top:8px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+  .explain{line-height:1.65;font-size:14px}.explain h3{font-size:15px;margin:12px 0 4px}.explain p{margin:6px 0}.small{font-size:12px;color:var(--muted)}
+  .presetBox{display:none;margin-top:8px;padding:10px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:14px}.presetBox.show{display:block}.presetBtns{display:flex;gap:8px;flex-wrap:wrap}
+  @media(max-width:980px){.grid{grid-template-columns:1fr}.card{padding:12px}header{align-items:flex-start;flex-direction:column}}
 </style>
 </head>
 <body>
-<header><h1>ダニエル電池 可視化教材</h1><div class="sub">一つのビーカーをセロハン膜で仕切り、濃度・金属板・電子とイオンの動きを可視化</div></header>
-<main>
-<section class="panel">
-  <div class="row">
-    <div class="ctrl"><label>左の金属板</label><select id="leftMetal"><option value="Zn">亜鉛 Zn</option><option value="Cu">銅 Cu</option></select></div>
-    <div class="ctrl"><label>右の金属板</label><select id="rightMetal"><option value="Cu">銅 Cu</option><option value="Zn">亜鉛 Zn</option></select></div>
-  </div>
-  <div class="row">
-    <div class="ctrl"><label>左の水溶液</label><select id="leftSol"><option value="ZnSO4">硫酸亜鉛 ZnSO₄</option><option value="CuSO4">硫酸銅 CuSO₄</option></select></div>
-    <div class="ctrl"><label>右の水溶液</label><select id="rightSol"><option value="CuSO4">硫酸銅 CuSO₄</option><option value="ZnSO4">硫酸亜鉛 ZnSO₄</option></select></div>
-  </div>
-  <div class="ctrl"><label>仕切り</label><div class="pill">中央セロハン膜</div></div>
-  <div class="ctrl"><label>左の濃度 <span id="leftConcTxt" class="pill"></span></label><div class="conc"><span>薄い</span><input id="leftConc" type="range" min="0.01" max="2.00" step="0.01" value="1.00"><span>濃い</span></div></div>
-  <div class="ctrl"><label>右の濃度 <span id="rightConcTxt" class="pill"></span></label><div class="conc"><span>薄い</span><input id="rightConc" type="range" min="0.01" max="2.00" step="0.01" value="1.00"><span>濃い</span></div></div>
-  <div class="btns"><button class="btn toggle" id="startBtn">スタート</button><button class="btn off" id="explainBtn">解説 OFF</button><button class="btn off" id="presetToggleBtn">プリセット OFF</button></div>
-  
-</section>
-<section class="stage">
-  <div class="meters">
-    <div class="meter"><b id="voltage">-- V</b><span>現在の起電力</span></div>
-    <div class="meter"><b id="initialVoltage">-- V</b><span>最初の起電力</span></div>
-    <div class="meter"><b id="retention">-- %</b><span>電圧維持率</span></div>
-    <div class="meter"><b id="dropRate">-- %</b><span>低下率</span></div>
-    <div class="meter"><b id="elapsed">0分</b><span>経過時間（1秒=1分）</span></div>
-    <div class="meter"><b id="anode">--</b><span>酸化・負極</span></div>
-    <div class="meter"><b id="cathode">--</b><span>還元・正極</span></div>
-    <div class="meter"><b id="powerStatus">--</b><span>発電状態</span></div>
-  </div>
-  <div id="canvasWrap">
-    <div class="wire"></div><div class="voltmeter" id="vm">0.00 V</div>
-    <div class="beaker">
-      <div id="leftSolution" class="solutionHalf left"></div>
-      <div id="rightSolution" class="solutionHalf right"></div>
-      <div class="centerMembrane"></div>
-      <div id="leftPlate" class="plate left"></div>
-      <div id="rightPlate" class="plate right"></div>
-      <div id="leftLabel" class="label left"></div>
-      <div id="rightLabel" class="label right"></div>
+<div class="wrap">
+  <header>
+    <h1>ダニエル電池 可視化シミュレーション</h1>
+    <div class="topControls">
+      <button id="startBtn" class="primary">スタート</button>
+      <button id="resetBtn">リセット</button>
+      <button id="explainToggle">解説OFF</button>
+      <button id="presetToggle">プリセットOFF</button>
     </div>
-    <div class="membraneText">セロハン膜</div>
-    <div id="particles"></div>
-    <div id="flowLabel" class="arrow" style="left:40%;top:16%">スタートで表示</div>
-    <div id="overlay" class="pausedOverlay">スタートを押すと動きます</div>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <h2>条件設定</h2>
+      <div class="controlGroup">
+        <label>左の金属板</label>
+        <select id="leftMetal"><option value="Zn">Zn板</option><option value="Cu">Cu板</option></select>
+      </div>
+      <div class="controlGroup">
+        <label>右の金属板</label>
+        <select id="rightMetal"><option value="Cu">Cu板</option><option value="Zn">Zn板</option></select>
+      </div>
+      <div class="controlGroup">
+        <label>左の水溶液</label>
+        <select id="leftSol"><option value="ZnSO4">ZnSO₄水溶液</option><option value="CuSO4">CuSO₄水溶液</option></select>
+      </div>
+      <div class="controlGroup">
+        <label>右の水溶液</label>
+        <select id="rightSol"><option value="CuSO4">CuSO₄水溶液</option><option value="ZnSO4">ZnSO₄水溶液</option></select>
+      </div>
+      <div class="controlGroup">
+        <label>左の濃度</label>
+        <div class="rangeRow"><input id="leftConc" type="range" min="0.00" max="2.00" step="0.01" value="0.50"><output id="leftConcOut">0.50 M</output></div>
+      </div>
+      <div class="controlGroup">
+        <label>右の濃度</label>
+        <div class="rangeRow"><input id="rightConc" type="range" min="0.00" max="2.00" step="0.01" value="1.00"><output id="rightConcOut">1.00 M</output></div>
+      </div>
+      <div id="presetBox" class="presetBox">
+        <label>プリセット</label>
+        <div class="presetBtns">
+          <button id="practicalBtn">実験で成功しやすい</button>
+          <button id="standardBtn">1.00 M同士</button>
+          <button id="weakBtn">不利な条件</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card simCard">
+      <canvas id="sim" width="720" height="510"></canvas>
+      <div class="legend">
+        <span><i class="dot" style="background:#3b82f6"></i>Cu²⁺</span>
+        <span><i class="dot" style="background:#94a3b8"></i>Zn²⁺</span>
+        <span><i class="dot" style="background:#8b5cf6"></i>SO₄²⁻</span>
+        <span><i class="dot" style="background:#facc15"></i>2e⁻</span>
+        <span>1秒＝1分</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>発電のようす</h2>
+      <div class="statusBox">
+        <div class="meter"><div class="k">現在の起電力</div><div id="voltageNow" class="v">-- V</div></div>
+        <div class="meter"><div class="k">初期起電力</div><div id="voltageInitial" class="v">-- V</div></div>
+        <div class="meter"><div class="k">維持率</div><div id="keepRate" class="v">-- %</div></div>
+        <div class="meter"><div class="k">経過時間</div><div id="timeText" class="v">0分</div></div>
+        <div class="meter"><div class="k">左の現在濃度</div><div id="leftNowConc" class="v">-- M</div></div>
+        <div class="meter"><div class="k">右の現在濃度</div><div id="rightNowConc" class="v">-- M</div></div>
+      </div>
+      <div id="statusTags" class="tags"></div>
+      <div id="explainPanel" class="explain" style="display:none">
+        <h3>電池の状態</h3>
+        <p id="explainMain"></p>
+        <p id="explainReaction"></p>
+        <p id="explainIon"></p>
+        <p class="small">濃度が高いほど表示粒子の密度が高くなります。反応が進むと、CuSO₄側の濃度は下がり、ZnSO₄側の濃度は上がります。その現在濃度から起電力を計算します。</p>
+      </div>
+    </section>
   </div>
-  <div id="presetArea" class="optPanel hidden">
-    <h3>02. 標準ダニエル電池と、長く・高い電圧で動かす条件</h3>
-    <div class="btns presetBtns"><button class="btn" id="presetDaniel">標準ダニエル電池<br><small>ZnSO₄ 0.50 M / CuSO₄ 1.00 M</small></button><button class="btn secondary" id="presetOptimal">長く高電圧<br><small>ZnSO₄ 0.30 M / CuSO₄ 2.00 M</small></button><button class="btn secondary" id="presetUnfavorable">不利な濃度<br><small>ZnSO₄ 2.00 M / CuSO₄ 0.01 M</small></button><button class="btn secondary" id="presetCuConc">銅の濃淡電池</button><button class="btn secondary" id="presetZnConc">亜鉛の濃淡電池</button></div>
-    <div class="optGrid"><div id="negOpt" class="optCard"><b>負極側</b><span id="negOptText">--</span></div><div id="posOpt" class="optCard"><b>正極側</b><span id="posOptText">--</span></div></div>
-    <div id="optComment" class="optNote"></div>
-  </div>
-  <div id="explainArea" class="explain hidden">
-    <div id="reactionBox" class="box"><h3>反応</h3><p id="reactionText"></p></div>
-    <div id="meaningBox" class="box"><h3>今回作った電池の解説</h3><p id="meaningText"></p></div>
-  </div>
-</section>
-</main>
+</div>
 <script>
-const ids=['leftMetal','rightMetal','leftSol','rightSol','leftConc','rightConc','leftConcTxt','rightConcTxt','voltage','initialVoltage','retention','dropRate','elapsed','anode','cathode','vm','leftSolution','rightSolution','leftPlate','rightPlate','leftLabel','rightLabel','particles','flowLabel','reactionBox','meaningBox','reactionText','meaningText','overlay','explainArea','presetArea','powerStatus','negOpt','posOpt','negOptText','posOptText','optComment'];
-const els=Object.fromEntries(ids.map(id=>[id,document.getElementById(id)]));
-const E0={Cu:0.340,Zn:-0.763};
-const ionName={Cu:'Cu²⁺',Zn:'Zn²⁺'};
-let running=false, explain=false, presetVisible=false;
-let sim={active:false,startTime:0,lastTime:0,initialVoltage:0,leftConc:1,rightConc:1,elapsed:0}; // elapsed はシミュレーション上の分数（実時間1秒=1分）
-let state={valid:false,voltage:0,left:null,right:null,anode:null,cathode:null};
-function ionOf(sol){return sol==='CuSO4'?'Cu':'Zn'}
-function sideJa(s){return s==='left'?'左':'右'}
-function nameMetal(m){return m==='Cu'?'銅':'亜鉛'}
-function solLabel(sol){return sol==='CuSO4'?'CuSO₄':'ZnSO₄'}
+'use strict';
 
-function formatSimTime(totalMinutes){
-  const m=Math.max(0,Math.floor(totalMinutes||0));
-  const h=Math.floor(m/60);
-  const min=m%60;
-  return h>0 ? `${h}時間${min}分` : `${min}分`;
-}
-function powerLabel(v){ if(v<0.01)return '停止'; if(v<0.05)return 'かなり弱い'; if(v<0.20)return '弱い'; if(v<0.80)return '発電中'; return 'よく発電'; }
-function isEasySuccessCondition(){
-  if(!state.valid || !state.anode || !state.cathode)return false;
-  return state.anode.m==='Zn' && state.cathode.m==='Cu' && state.anode.conc>=0.10 && state.anode.conc<=0.50 && state.cathode.conc>=1.00;
-}
-function generationStatusLabels(){
-  if(!state.valid || !state.anode || !state.cathode) return ['不成立'];
-  const v=state.voltage;
-  if(v<0.01) return ['停止'];
-  const A=state.anode, C=state.cathode;
-  const labels=[];
-  const kind=cellKind(state.left,state.right);
+const $ = id => document.getElementById(id);
+const canvas = $('sim');
+const ctx = canvas.getContext('2d');
 
-  // 同じ金属どうしは濃淡電池。濃度差が小さいとほとんど発電しない。
-  if(kind==='concentration'){
-    if(v<0.03) return ['かなり弱い'];
-    return ['濃淡電池','消耗が早い'];
-  }
+const PARTICLES_PER_M = 12; // 1.00 mol/L を約12組のイオン対として表示する縮尺
+const REACTION_PAIR_STEP = 0.12; // 1反応を表示密度へ反映する縮尺。1粒子がそのまま1 molを表すわけではない。
 
-  // ダニエル電池以外の組み合わせは、教材上は成立しにくい条件として扱う。
-  if(kind!=='daniel'){
-    if(v<0.20) return ['不利'];
-    return ['不利'];
-  }
+const state = {
+  running:false,
+  showExplain:false,
+  showPreset:false,
+  last:0,
+  simMin:0,
+  initialV:null,
+  particles:[],
+  events:[],
+  zincLoss:0,
+  copperGain:0,
+  cycleAcc:0,
+  seed:1,
+  reactionPairs:0,
+  particleId:0,
+  solutionPairs:{left:0,right:0}
+};
 
-  const normalDaniel = A.m==='Zn' && C.m==='Cu';
-  if(!normalDaniel){
-    return ['不利'];
-  }
+const ui = {
+  leftMetal:$('leftMetal'),
+  rightMetal:$('rightMetal'),
+  leftSol:$('leftSol'),
+  rightSol:$('rightSol'),
+  leftConc:$('leftConc'),
+  rightConc:$('rightConc')
+};
 
-  const zn=A.conc;
-  const cu=C.conc;
-  const ratio=zn/Math.max(0.000001,cu);
+const geo = {
+  left:{x:70,y:190,w:286,h:250},
+  right:{x:364,y:190,w:286,h:250},
+  membrane:{x:356,y:170,w:8,h:290},
+  wireY:78,
+  znX:190,
+  cuX:530,
+  plateTop:118,
+  plateBottom:395
+};
 
-  const negative=[];
-  const positive=[];
-
-  // 不利・消耗が早い条件を先に判定する。
-  if(v<0.80 || cu<0.10 || (zn>1.50 && cu<0.50)){
-    negative.push('不利');
-  }
-  if(cu<0.50 || zn>1.00 || ratio>3.0){
-    negative.push('消耗が早い');
-  }
-
-  // マイナス印象がある場合は「よく発電」は出さない。
-  if(negative.includes('不利')){
-    return [...new Set(negative)];
-  }
-  if(negative.includes('消耗が早い')){
-    if(v>=1.12) positive.push('高出力');
-    return [...new Set([...positive, ...negative])];
-  }
-
-  // 良条件の分類。
-  if(v>=1.12) positive.push('高出力');
-  if(zn<=0.50 && cu>=1.00) positive.push('長持ち');
-  if(zn>=0.10 && zn<=0.50 && cu>=1.00) positive.push('実験で成功しやすい');
-
-  // 高出力・長持ち・実験成功が出ている時は「よく発電」を重ねない。
-  if(positive.length>0) return [...new Set(positive)];
-
-  // 標準的に問題なく発電する条件だけに表示する。
-  if(v>=1.00) return ['よく発電'];
-  if(v>=0.80) return ['発電中'];
-  return ['弱い'];
-}
-function concLevel(conc){
-  const c=Math.max(0.01, Math.min(2, conc));
-  // 0.01M〜2.00Mを対数で0〜1に変換。低濃度側の変化も見えやすくする。
-  return (Math.log10(c)+2)/(Math.log10(2)+2);
-}
-function toneLabel(conc){
-  const lv=concLevel(conc);
-  if(lv<0.20)return 'とても薄い';
-  if(lv<0.42)return '薄い';
-  if(lv<0.66)return '中くらい';
-  if(lv<0.86)return '濃い';
-  return 'とても濃い';
-}
-function solutionColor(sol, conc){
-  const lv=concLevel(conc);
-  if(sol==='CuSO4'){
-    // CuSO4水溶液：濃くなるほど青を濃くする。
-    const alpha=(0.10+0.62*lv).toFixed(3);
-    return `linear-gradient(rgba(35,118,210,${alpha}), rgba(20,86,178,${alpha}))`;
-  }
-  // ZnSO4水溶液：基本は無色。濃くなるほどごく淡い白濁・灰色にする。
-  const alpha=(0.06+0.26*lv).toFixed(3);
-  return `linear-gradient(rgba(230,238,245,${alpha}), rgba(196,207,216,${alpha}))`;
+function rand(){
+  state.seed = (state.seed * 1664525 + 1013904223) >>> 0;
+  return state.seed / 4294967296;
 }
 
-function sideData(side, concOverride=null){const m=els[side+'Metal'].value, sol=els[side+'Sol'].value, conc=concOverride ?? parseFloat(els[side+'Conc'].value); const ion=ionOf(sol); const valid=m===ion; const E=valid?E0[m]+(0.0592/2)*Math.log10(Math.max(0.000001,conc)):null; return {side,m,sol,conc,ion,valid,E};}
-function baseVoltage(leftConc=null,rightConc=null){const L=sideData('left',leftConc), R=sideData('right',rightConc); if(!L.valid||!R.valid)return {valid:false,L,R,voltage:0,anode:null,cathode:null}; const cath=L.E>=R.E?L:R, ano=L.E>=R.E?R:L; return {valid:true,L,R,voltage:Math.abs(L.E-R.E),anode:ano,cathode:cath};}
-function cellKind(L,R){ if(!L.valid||!R.valid)return 'invalid'; if(Math.abs(L.E-R.E)<0.005)return 'sameNoCell'; if(L.m!==R.m)return 'daniel'; return 'concentration'; }
-function currentRatioForDaniel(A,C){
-  // A: anode, C: cathode. Daniel cell in this simulator is Zn|ZnSO4 and Cu|CuSO4.
-  if(A.m==='Zn' && C.m==='Cu') return A.conc/Math.max(0.000001,C.conc);
-  if(A.m==='Cu' && C.m==='Zn') return C.conc/Math.max(0.000001,A.conc);
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+function sideRect(side){ return geo[side]; }
+
+function safePoint(side, nearMetal=false){
+  const r = sideRect(side);
+  const pad = 40;
+  let x, y, tries = 0;
+  do{
+    if(nearMetal){
+      const mx = side === 'left' ? geo.znX : geo.cuX;
+      x = mx + (rand() - 0.5) * 70;
+      y = geo.plateTop + 45 + rand() * (geo.plateBottom - geo.plateTop - 90);
+    }else{
+      // 壁に溜まらないよう、表示範囲よりかなり内側にランダム分散させる。
+      x = r.x + pad + rand() * (r.w - pad * 2);
+      y = r.y + pad + rand() * (r.h - pad * 2);
+    }
+    tries++;
+  }while(tooClose(x,y,side) && tries < 120);
+  return {x,y,tx:x,ty:y};
+}
+
+function tooClose(x,y,side){
+  for(const p of state.particles){
+    if(p.side === side){
+      const dx = p.x - x, dy = p.y - y;
+      if(dx*dx + dy*dy < 24*24) return true;
+    }
+  }
+  return false;
+}
+
+function currentConditions(){
+  return {
+    lm:ui.leftMetal.value,
+    rm:ui.rightMetal.value,
+    ls:ui.leftSol.value,
+    rs:ui.rightSol.value,
+    lc:+ui.leftConc.value,
+    rc:+ui.rightConc.value
+  };
+}
+
+function cationFor(sol){ return sol === 'ZnSO4' ? 'Zn2+' : 'Cu2+'; }
+
+function ionCount(side,type){
+  return state.particles.filter(p => p.side === side && p.type === type && !p.removing).length;
+}
+
+function sideForSolution(sol){
+  const c = currentConditions();
+  if(c.ls === sol) return 'left';
+  if(c.rs === sol) return 'right';
   return null;
 }
-function concentrationPhrase(conc){
-  if(conc<0.05)return 'とても薄い';
-  if(conc<0.5)return '薄い';
-  if(conc<=2)return '標準的';
-  if(conc<=10)return '濃い';
-  return 'とても濃い';
+
+function solutionPairDensity(side){
+  return Math.max(0, state.solutionPairs[side] || 0);
 }
-function patternExplanation(L,R,ano,cath,voltage){
-  const kind=cellKind(L,R);
-  if(kind==='invalid'){
-    return '金属板と水溶液の金属イオンが対応していないため、反応を半電池として考えにくい組み合わせです。亜鉛板はZn²⁺を含む硫酸亜鉛水溶液、銅板はCu²⁺を含む硫酸銅水溶液に入れると、金属原子・金属イオン・電子の移動を整理できます。';
-  }
-  if(kind==='sameNoCell'){
-    return '左右が同じ金属板・同じ水溶液・同じ濃度なので、金属原子がイオンになる変化と、金属イオンが原子にもどる変化が左右でつり合います。電子を一方向へ流すはたらきがほとんどなく、電池としてはほぼはたらきません。';
-  }
-  if(kind==='concentration'){
-    const high=L.conc>R.conc?L:R;
-    const low=L.conc>R.conc?R:L;
-    return `同じ金属どうしですが、左右のイオン濃度が違うため小さな電圧が生じます。${sideJa(low.side)}側では金属原子がイオンになって電子を出しやすく、${sideJa(high.side)}側では金属イオンが電子を受け取って金属原子にもどりやすくなります。電子は外部回路を通って一方向に流れ、濃度の差が小さくなると発電も弱くなります。`;
-  }
-  const ratio=currentRatioForDaniel(ano,cath);
-  let extra='';
-  if(ratio!==null){
-    if(ratio<0.2){extra='負極側の亜鉛イオンが少なく、正極側の銅イオンが多いので、比較的高い電圧を保ちやすい条件です。';}
-    else if(ratio<=5){extra='左右の濃度が大きく偏っていないので、標準的なダニエル電池としてよく発電します。';}
-    else {extra='負極側の亜鉛イオンが多く、正極側の銅イオンが少ないので、電圧は少し下がり、長く続きにくい条件です。ただし、亜鉛と銅の組み合わせなので、すぐに0Vになるわけではありません。';}
-  }
-  return `負極では亜鉛原子ZnがZn²⁺となって水溶液中に溶け出し、そのとき電子e⁻を外部回路へ出します。電子は導線を通って正極へ流れます。正極では水溶液中のCu²⁺が電子を受け取り、銅原子Cuとして銅板の表面に付着します。セロハン膜付近では、電気的なかたよりを小さくするためにイオンが移動します。${extra}`;
+
+function concentrationFromDensity(side){
+  const density = solutionPairDensity(side);
+  if(density <= 0.005) return 0;
+  return density / PARTICLES_PER_M;
 }
-function driveFactor(){ return Math.min(2.4, Math.max(0, state.voltage) / 1.10); }
-function resetSim(){
-  sim.active=false; sim.startTime=0; sim.lastTime=0; sim.elapsed=0;
-  sim.leftConc=parseFloat(els.leftConc.value); sim.rightConc=parseFloat(els.rightConc.value); sim.initialVoltage=0;
+
+function concFromParticleDensity(sol){
+  const side = sideForSolution(sol);
+  if(!side) return 0.001;
+  return concentrationFromDensity(side);
 }
-function beginSim(){
-  sim.active=true; sim.elapsed=0; sim.startTime=performance.now(); sim.lastTime=sim.startTime;
-  sim.leftConc=parseFloat(els.leftConc.value); sim.rightConc=parseFloat(els.rightConc.value);
-  const b=baseVoltage(sim.leftConc,sim.rightConc); sim.initialVoltage=b.valid?b.voltage:0;
+
+function targetPairCount(side){
+  const density = solutionPairDensity(side);
+  // 0 M、または表示密度が0に近いときは、代表粒子も0個にする。
+  // ここで最低1個を保証すると、0 Mなのに粒子が残るため不可。
+  if(density <= 0.005) return 0;
+  return clamp(Math.round(density), 0, 24);
 }
-function advanceSim(now){
-  if(!running || !sim.active || !state.valid || state.voltage<0.01){sim.lastTime=now; return;}
-  const dt=Math.min(0.25,(now-sim.lastTime)/1000); sim.lastTime=now; sim.elapsed+=(dt);
-  // 教材用の反応進行モデル：実時間1秒をシミュレーション上の1分として扱う。
-  // 負極側では金属イオン濃度が増え、正極側では金属イオン濃度が減る。
-  // 厳密な電流・体積・電極面積計算ではなく、起電力低下を見せるための近似。
-  const simMinutes=dt;
-  const rate=0.010*Math.max(0.05,state.voltage);
-  const delta=rate*simMinutes;
-  if(state.anode.side==='left') sim.leftConc=Math.min(2, sim.leftConc+delta);
-  if(state.anode.side==='right') sim.rightConc=Math.min(2, sim.rightConc+delta);
-  if(state.cathode.side==='left') sim.leftConc=Math.max(0.000001, sim.leftConc-delta);
-  if(state.cathode.side==='right') sim.rightConc=Math.max(0.000001, sim.rightConc-delta);
+
+function visibleCount(side,type){
+  return state.particles.filter(p => p.side === side && p.type === type && !p.removing).length;
 }
-function updateOpt(){
-  els.negOpt.className='optCard'; els.posOpt.className='optCard';
-  if(!state.valid || state.voltage<0.01){
-    els.negOptText.textContent='判定なし'; els.posOptText.textContent='判定なし';
-    els.optComment.textContent='半電池不成立、または同じ金属・同じ濃度で電位差がほぼない条件です。'; return;
+
+function isStandardDaniell(){
+  const c = currentConditions();
+  return c.lm === 'Zn' && c.rm === 'Cu' && c.ls === 'ZnSO4' && c.rs === 'CuSO4';
+}
+
+function voltage(){
+  const c = currentConditions();
+
+  // 起電力は、表示粒子の密度を決めている内部のイオン対密度から計算する。
+  // 画面上の1粒子は、水溶液中の多数のイオンを代表する粒子モデル。
+  if(isStandardDaniell()){
+    const rightDensity = solutionPairDensity('right');
+    const leftDensity = solutionPairDensity('left');
+    if(rightDensity <= 0.02 || leftDensity <= 0.02) return 0;
+
+    const zn = concentrationFromDensity('left');
+    const cu = concentrationFromDensity('right');
+    const e = 1.10 - 0.0296 * Math.log10(zn / cu);
+    return clamp(e, 0, 1.35);
   }
-  const A=state.anode, C=state.cathode;
-  const aGood=(A.m==='Zn' && A.conc<=0.5) || (A.m==='Cu' && A.conc<=0.5);
-  const cGood=(C.m==='Cu' && C.conc>=1.0) || (C.m==='Zn' && C.conc>=1.0);
-  els.negOpt.className='optCard '+(aGood?'recommend':'');
-  els.posOpt.className='optCard '+(cGood?'recommend':'');
-  els.negOptText.innerHTML=`${sideJa(A.side)}：${nameMetal(A.m)}板 / ${solLabel(A.sol)} ${A.conc.toFixed(2)} M<br>${aGood?'薄めで有利':'0.10〜0.50 Mが目安'}`;
-  els.posOptText.innerHTML=`${sideJa(C.side)}：${nameMetal(C.m)}板 / ${solLabel(C.sol)} ${C.conc.toFixed(2)} M<br>${cGood?'濃いめで有利':'1.00〜2.00 Mが目安'}`;
-  if(A.m==='Zn' && C.m==='Cu'){
-    els.optComment.innerHTML='標準ダニエル電池では <b>Zn + Cu²⁺ → Zn²⁺ + Cu</b> が進みます。負極側では亜鉛原子がZn²⁺となって水溶液中に溶け出し、電子を導線へ出します。正極側ではCu²⁺が導線から来た電子を受け取り、銅原子として銅板の表面に付着します。負極側のZnSO₄を薄め（約0.50 mol/L）、正極側のCuSO₄を濃いめ（約1.00 mol/L以上）にすると、Cu²⁺が不足しにくく、Zn²⁺が多すぎないため、長く・高い電圧で動きやすくなります。';
-  }else{
-    els.optComment.innerHTML='同じ金属どうしでは、左右のイオン濃度の差によって小さな電圧が生じます。薄い側では金属原子がイオンになりやすく、濃い側では金属イオンが電子を受け取って金属原子にもどりやすくなります。同じ濃度になると、電子を一方向へ流すはたらきはほぼなくなります。';
+
+  // 同じ金属どうしは濃淡電池としてごく小さい電圧だけ扱う。
+  if(c.lm === c.rm && c.ls === c.rs){
+    const lc = solutionPairDensity('left');
+    const rc = solutionPairDensity('right');
+    if(lc <= 0 || rc <= 0 || Math.round(lc) === Math.round(rc)) return 0;
+    return clamp(Math.abs(0.0296 * Math.log10(rc / lc)), 0, 0.12);
   }
+
+  return 0;
 }
-function update(){
-  const displayLeft=sim.active?sim.leftConc:parseFloat(els.leftConc.value);
-  const displayRight=sim.active?sim.rightConc:parseFloat(els.rightConc.value);
-  els.leftConcTxt.textContent=displayLeft.toFixed(2)+' M';
-  els.rightConcTxt.textContent=displayRight.toFixed(2)+' M';
-  const useLeft=sim.active?sim.leftConc:null, useRight=sim.active?sim.rightConc:null;
-  const L=sideData('left',useLeft), R=sideData('right',useRight);
-  state.left=L; state.right=R;
-  [L,R].forEach(S=>{
-    els[S.side+'Plate'].className='plate '+S.side+' '+(S.m==='Cu'?'cu':'zn');
-    const solEl=els[S.side+'Solution'];
-    solEl.className='solutionHalf '+S.side+' '+(S.ion==='Cu'?'cu':'zn');
-    solEl.style.background=solutionColor(S.sol,S.conc);
-    solEl.dataset.tone=toneLabel(S.conc);
-    els[S.side+'Label'].innerHTML=`${nameMetal(S.m)}板<br>${solLabel(S.sol)} ${S.conc.toFixed(2)}M<br>${ionName[S.ion]}・SO₄²⁻`;
+
+function solutionColor(sol, conc){
+  if(conc <= 0.005) return 'rgba(241,245,249,0.34)';
+  if(sol === 'CuSO4'){
+    const a = clamp(conc / 2, 0, 1);
+    return `rgba(59,130,246,${0.12 + 0.41 * a})`;
+  }
+  return `rgba(226,232,240,${0.28 + 0.20 * clamp(conc / 2,0,1)})`;
+}
+
+function rebuildParticles(){
+  state.particles = [];
+  state.events = [];
+  state.seed = 12345;
+  state.particleId = 0;
+  const c = currentConditions();
+  state.solutionPairs.left = c.lc * PARTICLES_PER_M;
+  state.solutionPairs.right = c.rc * PARTICLES_PER_M;
+  buildSide('left', c.ls, c.lc);
+  buildSide('right', c.rs, c.rc);
+}
+
+function buildSide(side, sol, conc){
+  const n = targetPairCount(side);
+  const cation = cationFor(sol);
+  for(let i=0;i<n;i++) addParticle(cation, side, false);
+  for(let i=0;i<n;i++) addParticle('SO4', side, false);
+}
+
+function addParticle(type, side, nearMetal=false){
+  const p = safePoint(side, nearMetal);
+  state.particles.push({
+    id:++state.particleId,
+    type,
+    side,
+    x:p.x,
+    y:p.y,
+    tx:p.tx,
+    ty:p.ty,
+    vx:0,
+    vy:0,
+    age:0,
+    mode:'free',
+    modeAge:0,
+    modeDur:0,
+    removing:false
   });
-  if(!L.valid || !R.valid){
-    state={valid:false,voltage:0,left:L,right:R,anode:null,cathode:null};
-    els.voltage.textContent='-- V'; els.initialVoltage.textContent='-- V'; els.retention.textContent='-- %'; els.dropRate.textContent='-- %'; els.elapsed.textContent=formatSimTime(sim.elapsed); els.vm.textContent='不成立'; els.anode.textContent='--'; els.cathode.textContent='--'; els.powerStatus.textContent='不成立'; els.flowLabel.textContent='半電池不成立';
-    els.reactionBox.className='box warn'; els.meaningBox.className='box warn';
-    els.reactionText.innerHTML='金属板と同じ金属イオンを含む水溶液を組み合わせると、半電池として整理できます。例：Zn板｜ZnSO₄、Cu板｜CuSO₄。';
-    els.meaningText.innerHTML=patternExplanation(L,R,null,null,0);
-    updateOpt(); return;
+}
+
+function addParticleAt(type, side, x, y){
+  const target = safePoint(side, false);
+  state.particles.push({
+    id:++state.particleId,
+    type,
+    side,
+    x,
+    y,
+    tx:target.tx,
+    ty:target.ty,
+    vx:0,
+    vy:0,
+    age:0,
+    mode:'free',
+    modeAge:0,
+    modeDur:0,
+    removing:false
+  });
+}
+
+function pickFreeParticle(type, side, preferMetal=false){
+  const mx = side === 'left' ? geo.znX : geo.cuX;
+  let best = null, bd = Infinity;
+  for(const p of state.particles){
+    if(p.type !== type || p.side !== side || p.mode !== 'free' || p.removing) continue;
+    const d = preferMetal ? (p.x - mx)**2 + (p.y - (geo.plateTop + geo.plateBottom)/2)**2 : rand();
+    if(d < bd){ bd = d; best = p; }
   }
-  let cath=L.E>=R.E?L:R, ano=L.E>=R.E?R:L;
-  let voltage=Math.abs(L.E-R.E);
-  state={valid:true,left:L,right:R,anode:ano,cathode:cath,voltage};
-  els.voltage.textContent=voltage.toFixed(2)+' V'; els.vm.textContent=voltage.toFixed(2)+' V';
-  const initV=sim.active?sim.initialVoltage:voltage;
-  const retain=initV>0 ? Math.max(0, Math.min(999, voltage/initV*100)) : 0;
-  els.initialVoltage.textContent=initV.toFixed(2)+' V';
-  els.retention.textContent=retain.toFixed(1)+' %';
-  els.dropRate.textContent=Math.max(0,100-retain).toFixed(1)+' %';
-  els.elapsed.textContent=formatSimTime(sim.elapsed);
-  els.anode.textContent=voltage<0.01?'--':sideJa(ano.side)+' '+nameMetal(ano.m);
-  els.cathode.textContent=voltage<0.01?'--':sideJa(cath.side)+' '+nameMetal(cath.m);
-  els.powerStatus.textContent=generationStatusLabels().join('・');
-  els.flowLabel.textContent=voltage<0.01?'電位差ほぼなし':`e⁻：${sideJa(ano.side)} → ${sideJa(cath.side)}`;
-  els.flowLabel.style.left=ano.side==='left'?'37%':'48%';
-  const klass=voltage<0.01?'bad':'ok'; els.reactionBox.className='box '+klass; els.meaningBox.className='box '+klass;
-  const kind=cellKind(L,R);
-  if(voltage<0.01){
-    els.reactionText.innerHTML='左右の半電池の電位がほぼ同じです。電子を一方向へ動かす力がほとんどなく、電池としてはほぼ機能しません。';
-    els.meaningText.innerHTML=patternExplanation(L,R,ano,cath,voltage);
-  }else{
-    const ox=ano.m==='Zn'?'Zn → Zn²⁺ + 2e⁻':'Cu → Cu²⁺ + 2e⁻';
-    const red=cath.m==='Cu'?'Cu²⁺ + 2e⁻ → Cu':'Zn²⁺ + 2e⁻ → Zn';
-    const formula = kind==='daniel' ? '25℃近似：E = 1.10 - 0.0296 log₁₀([Zn²⁺]/[Cu²⁺])。濃度は対数で効くため、初期電圧の差は大きすぎません。ただし、Cu²⁺が少ない条件では反応が進むと早く弱くなります。' : '濃淡電池では、同じ金属でも濃度差があると小さな電圧が出ます。';
-    els.reactionText.innerHTML=`酸化：${sideJa(ano.side)}で <b>${ox}</b><br>還元：${sideJa(cath.side)}で <b>${red}</b><br>${formula}`;
-    els.meaningText.innerHTML=patternExplanation(L,R,ano,cath,voltage);
-  }
-  updateOpt();
+  return best;
 }
-function make(cls,text,x,y,home){const p=document.createElement('div'); p.className='particle '+cls; p.textContent=text; p.style.left=x+'%'; p.style.top=y+'%'; p.dataset.home=home||''; els.particles.appendChild(p); return p;}
-function rand(a,b){return a+Math.random()*(b-a)}
-function solutionBounds(side){return side==='left'?{x1:10,x2:46,y1:47,y2:82}:{x1:54,x2:90,y1:47,y2:82};}
-function seedSolution(S){
-  const b=solutionBounds(S.side);
-  const ionCount=Math.max(5,Math.min(18,Math.round(5+S.conc*1.3)));
-  const so4Count=Math.max(5,Math.min(18,Math.round(5+S.conc*1.3)));
-  for(let i=0;i<ionCount;i++) make(S.ion==='Cu'?'cuIon':'znIon',ionName[S.ion],rand(b.x1,b.x2),rand(b.y1,b.y2),S.side);
-  for(let i=0;i<so4Count;i++) make('so4Ion','SO₄²⁻',rand(b.x1,b.x2),rand(b.y1,b.y2),S.side);
+
+function syncSideDensity(side){
+  const c = currentConditions();
+  const sol = side === 'left' ? c.ls : c.rs;
+  const cation = cationFor(sol);
+  const target = targetPairCount(side);
+  syncTypeDensity(side, cation, target);
+  syncTypeDensity(side, 'SO4', target);
 }
-function reseed(){
-  els.particles.innerHTML='';
-  if(state.left)seedSolution(state.left); if(state.right)seedSolution(state.right);
-  for(let i=0;i<8;i++) make('electron','e⁻',rand(25,75),10,'wire');
-  // セロハン膜付近にはSO₄²⁻だけを置く。Cu²⁺やZn²⁺が反対側から出てくる表示はしない。
-  for(let i=0;i<10;i++) make('so4Ion','SO₄²⁻',rand(48,52),rand(43,78),'membrane');
-}
-function keepInHome(p,x,y){
-  const home=p.dataset.home;
-  if(home==='left'||home==='right'){
-    const b=solutionBounds(home);
-    x=Math.max(b.x1,Math.min(b.x2,x)); y=Math.max(b.y1,Math.min(b.y2,y));
-  }
-  if(home==='membrane'){x=Math.max(46,Math.min(54,x)); y=Math.max(42,Math.min(80,y));}
-  return {x,y};
-}
-let lastUiUpdate=0;
-let lastFrame=performance.now();
-function animate(){
-  const now=performance.now();
-  const dt=Math.min(0.05,(now-lastFrame)/1000);
-  lastFrame=now;
-  advanceSim(now);
-  if(running && now-lastUiUpdate>220){ lastUiUpdate=now; update(); }
-  const t=now/1000;
-  [...els.particles.children].forEach((p,i)=>{
-    let x=parseFloat(p.style.left), y=parseFloat(p.style.top);
-    let dx=Math.sin(t*0.9+i)*0.9*dt, dy=Math.cos(t*1.0+i)*0.7*dt;
-    if(running && state.valid && state.voltage>=0.01){
-      const drive=driveFactor();
-      if(p.classList.contains('electron')){
-        dx += (state.anode.side==='left'?9.5:-9.5)*drive*dt;
-        if(x>76)x=24; if(x<24)x=76; y=10+Math.sin(t*2+i)*0.45;
-      }
-      if(p.dataset.home==='membrane' && p.classList.contains('so4Ion')){
-        dx += (state.anode.side==='left'?-3.2:3.2)*drive*dt;
-        if(x<46)x=54; if(x>54)x=46;
-      }
-      if((p.dataset.home==='left'||p.dataset.home==='right') && (p.classList.contains('cuIon')||p.classList.contains('znIon'))){
-        if(p.dataset.home===state.cathode.side){ dx += (state.cathode.side==='left'?-0.9:0.9)*drive*dt; }
-        if(p.dataset.home===state.anode.side){ dy += -0.55*drive*dt; }
-      }
+
+function syncTypeDensity(side, type, target){
+  if(target <= 0){
+    // 濃度0 Mでは、その水溶液側の代表粒子をすべて非表示にする。
+    for(const p of state.particles){
+      if(p.side === side && p.type === type) p.removing = true;
     }
-    const kept=keepInHome(p,x+dx,y+dy);
-    p.style.left=kept.x+'%'; p.style.top=kept.y+'%';
+    return;
+  }
+  let count = visibleCount(side, type);
+  while(count < target){
+    addParticle(type, side, false);
+    count++;
+  }
+  while(count > target){
+    const p = pickFreeParticle(type, side, false);
+    if(!p) break;
+    p.removing = true;
+    count--;
+  }
+}
+
+function syncAllDensities(){
+  syncSideDensity('left');
+  syncSideDensity('right');
+}
+
+function createReactionCycle(){
+  if(!isStandardDaniell()) return;
+
+  // 水溶液中に代表粒子がまだある限り、反応対象のCu²⁺とSO₄²⁻を用意する。
+  // 代表粒子が一つ反応しても、水溶液中には多数の同じイオンがあるため、密度に応じて補充表示する。
+  if(solutionPairDensity('right') <= 0.005) return;
+
+  let cu = pickFreeParticle('Cu2+', 'right', true);
+  let so4 = pickFreeParticle('SO4', 'right', false);
+  if(!cu){ addParticle('Cu2+', 'right', false); cu = pickFreeParticle('Cu2+', 'right', true); }
+  if(!so4){ addParticle('SO4', 'right', false); so4 = pickFreeParticle('SO4', 'right', false); }
+  if(!cu || !so4) return;
+
+  const znY = geo.plateTop + 45 + rand() * (geo.plateBottom - geo.plateTop - 90);
+  const cuY = geo.plateTop + 45 + rand() * (geo.plateBottom - geo.plateTop - 90);
+
+  // 反応によって代表密度を少しずつ変化させる。
+  // Cu²⁺が1つ銅原子になっても、表示上は水溶液中の別のCu²⁺が残る。
+  state.solutionPairs.right = Math.max(0, state.solutionPairs.right - REACTION_PAIR_STEP);
+  state.solutionPairs.left = Math.min(24, state.solutionPairs.left + REACTION_PAIR_STEP);
+
+  // Zn²⁺はZn板の縦中心線で発生し、その後水溶液中へ拡散する。
+  addParticleAt('Zn2+', 'left', geo.znX, znY);
+
+  // Cu²⁺は水溶液中から突然消さず、Cu板の縦中心線へ移動してからCu原子になる。
+  cu.mode = 'toCuPlate';
+  cu.modeAge = 0;
+  cu.modeDur = 1.25;
+  cu.tx = geo.cuX;
+  cu.ty = cuY;
+
+  // 反応中のCu²⁺の分、水溶液中の代表粒子密度を保つため、必要なら別のCu²⁺を表示する。
+  syncSideDensity('right');
+
+  // SO₄²⁻はCuSO₄側からセロハン膜を通ってZnSO₄側へ移動する。
+  so4.mode = 'so4Cross';
+  so4.modeAge = 0;
+  so4.modeDur = 1.7;
+  so4.crossY = 220 + rand() * 120;
+  so4.tx = geo.membrane.x + 10;
+  so4.ty = so4.crossY;
+
+  state.events.push({kind:'electron', age:0, dur:2.0});
+  state.events.push({kind:'znIonLabel', x:geo.znX, y:znY, age:0, dur:1.2});
+  state.events.push({kind:'cuReactionLabel', x:geo.cuX, y:cuY, age:0, dur:1.8});
+
+  state.reactionPairs++;
+  state.zincLoss = clamp(state.zincLoss + 0.012, 0, .62);
+}
+
+function updateParticle(p, dt){
+  p.age += dt;
+
+  if(p.mode === 'free'){
+    if(rand() < 0.012){
+      const r = sideRect(p.side), pad = 40;
+      p.tx = r.x + pad + rand() * (r.w - pad*2);
+      p.ty = r.y + pad + rand() * (r.h - pad*2);
+    }
+  }
+
+  if(p.mode === 'toCuPlate'){
+    p.modeAge += dt;
+    p.tx = geo.cuX;
+    if(p.modeAge >= p.modeDur){
+      p.removing = true;
+      state.copperGain = clamp(state.copperGain + 0.010, 0, .55);
+      state.events.push({kind:'cuAtom', x:geo.cuX + 20, y:p.y, age:0, dur:1.0});
+      syncSideDensity('right');
+      return;
+    }
+  }
+
+  if(p.mode === 'so4Cross'){
+    p.modeAge += dt;
+    const t = clamp(p.modeAge / p.modeDur, 0, 1);
+
+    if(t < 0.45){
+      p.tx = geo.membrane.x + 12;
+      p.ty = p.crossY;
+    }else{
+      if(p.side !== 'left') p.side = 'left';
+      const leftTargetX = geo.membrane.x - 75 - rand()*45;
+      p.tx = leftTargetX;
+      p.ty = p.crossY + (rand() - .5) * 70;
+    }
+
+    if(t >= 1){
+      p.mode = 'free';
+      p.modeAge = 0;
+      const target = safePoint('left', false);
+      p.tx = target.tx;
+      p.ty = target.ty;
+      syncAllDensities();
+    }
+  }
+
+  p.vx += (p.tx - p.x) * 0.018;
+  p.vy += (p.ty - p.y) * 0.018;
+  p.vx *= 0.86;
+  p.vy *= 0.86;
+  p.x += p.vx;
+  p.y += p.vy;
+
+  const r = sideRect(p.side), pad = 28;
+  p.x = clamp(p.x, r.x + pad, r.x + r.w - pad);
+  p.y = clamp(p.y, r.y + pad, r.y + r.h - pad);
+}
+
+function update(dt){
+  if(state.running){
+    state.simMin += dt; // 実時間1秒＝シミュレーション1分として表示
+    const v = voltage();
+    state.cycleAcc += dt * clamp(v, 0, 1.2);
+    if(state.cycleAcc > 0.70){
+      state.cycleAcc = 0;
+      createReactionCycle();
+    }
+  }
+
+  for(const p of state.particles) updateParticle(p, dt);
+  state.particles = state.particles.filter(p => !p.removing);
+
+  state.events = state.events.filter(e => {
+    e.age += dt;
+    return e.age < e.dur + 0.6;
   });
-  requestAnimationFrame(animate);
 }
-['leftMetal','rightMetal','leftSol','rightSol','leftConc','rightConc'].forEach(id=>els[id].addEventListener('input',()=>{running=false; setActivePreset(null); document.getElementById('startBtn').textContent='スタート'; els.overlay.classList.remove('hidden'); resetSim(); update(); reseed();}));
-document.getElementById('startBtn').onclick=()=>{
-  running=!running;
-  if(running && !sim.active) beginSim();
-  if(running){sim.lastTime=performance.now();}
-  document.getElementById('startBtn').textContent=running?'一時停止':'スタート';
-  els.overlay.classList.toggle('hidden',running);
-  update();
+
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const c = currentConditions();
+  drawWire();
+  drawBeaker(c);
+  drawPlates();
+  drawParticles();
+  drawEvents();
+  drawLabels();
+}
+
+function drawWire(){
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = '#334155';
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(geo.znX, geo.plateTop);
+  ctx.lineTo(geo.znX, geo.wireY);
+  ctx.lineTo(geo.cuX, geo.wireY);
+  ctx.lineTo(geo.cuX, geo.plateTop);
+  ctx.stroke();
+
+  ctx.fillStyle = '#f8fafc';
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 4;
+  roundRect(310,45,100,52,14,true,true);
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 19px system-ui';
+  ctx.textAlign = 'center';
+  ctx.fillText(voltage().toFixed(2) + ' V', 360, 78);
+}
+
+function drawBeaker(c){
+  const l = geo.left, r = geo.right, m = geo.membrane;
+  ctx.fillStyle = solutionColor(c.ls, concentrationFromDensity('left'));
+  roundRect(l.x,l.y,l.w,l.h,16,true,false);
+  ctx.fillStyle = solutionColor(c.rs, concentrationFromDensity('right'));
+  roundRect(r.x,r.y,r.w,r.h,16,true,false);
+
+  ctx.strokeStyle = '#64748b';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(l.x,l.y);
+  ctx.lineTo(l.x,l.y+l.h);
+  ctx.lineTo(r.x+r.w,r.y+r.h);
+  ctx.lineTo(r.x+r.w,r.y);
+  ctx.stroke();
+
+  ctx.fillStyle = 'rgba(255,255,255,.7)';
+  roundRect(m.x,m.y,m.w,m.h,4,true,false);
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([5,6]);
+  ctx.strokeRect(m.x,m.y,m.w,m.h);
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = '#475569';
+  ctx.font = 'bold 15px system-ui';
+  ctx.textAlign = 'center';
+  ctx.fillText(c.ls === 'ZnSO4' ? 'ZnSO₄水溶液' : 'CuSO₄水溶液', l.x+l.w/2, l.y+l.h+28);
+  ctx.fillText(c.rs === 'CuSO4' ? 'CuSO₄水溶液' : 'ZnSO₄水溶液', r.x+r.w/2, r.y+r.h+28);
+}
+
+function drawPlates(){
+  const znW = 28 * (1 - state.zincLoss);
+  const cuW = 28 * (1 + state.copperGain);
+
+  ctx.fillStyle = '#94a3b8';
+  roundRect(geo.znX - znW/2, geo.plateTop, znW, geo.plateBottom - geo.plateTop, 8, true, false);
+
+  ctx.fillStyle = '#b66a2c';
+  roundRect(geo.cuX - cuW/2, geo.plateTop, cuW, geo.plateBottom - geo.plateTop, 8, true, false);
+
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 16px system-ui';
+  ctx.textAlign = 'center';
+  ctx.fillText('Zn板', geo.znX, geo.plateBottom + 26);
+  ctx.fillText('Cu板', geo.cuX, geo.plateBottom + 26);
+
+  // 発生・消失位置を薄い中心線で示す。
+  ctx.strokeStyle = 'rgba(15,23,42,.26)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4,6]);
+  ctx.beginPath();
+  ctx.moveTo(geo.znX,geo.plateTop+8);
+  ctx.lineTo(geo.znX,geo.plateBottom-8);
+  ctx.moveTo(geo.cuX,geo.plateTop+8);
+  ctx.lineTo(geo.cuX,geo.plateBottom-8);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function drawParticles(){
+  for(const p of state.particles){
+    let color = '#64748b', text = '';
+    if(p.type === 'Cu2+'){ color = '#3b82f6'; text = 'Cu²⁺'; }
+    if(p.type === 'Zn2+'){ color = '#94a3b8'; text = 'Zn²⁺'; }
+    if(p.type === 'SO4'){ color = '#8b5cf6'; text = 'SO₄²⁻'; }
+
+    ctx.globalAlpha = p.mode === 'toCuPlate' ? 0.92 : 1;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,13,0,Math.PI*2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    ctx.fillStyle = 'white';
+    ctx.font = 'bold 9px system-ui';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text,p.x,p.y);
+  }
+}
+
+function drawEvents(){
+  for(const e of state.events){
+    const t = clamp(e.age / e.dur, 0, 1);
+
+    if(e.kind === 'electron'){
+      const path = electronPath(t);
+      drawBubble(path.x,path.y,'2e⁻','#facc15','#0f172a');
+    }
+
+    if(e.kind === 'znIonLabel'){
+      if(t < .75) drawSmallText(e.x-4,e.y-18,'Zn → Zn²⁺ + 2e⁻');
+    }
+
+    if(e.kind === 'cuReactionLabel'){
+      if(t > .35 && t < .95) drawSmallText(e.x+18,e.y-18,'Cu²⁺ + 2e⁻ → Cu');
+    }
+
+    if(e.kind === 'cuAtom'){
+      drawBubble(e.x,e.y,'Cu','#b66a2c');
+    }
+  }
+}
+
+function electronPath(t){
+  const pts = [[geo.znX,geo.plateTop],[geo.znX,geo.wireY],[geo.cuX,geo.wireY],[geo.cuX,geo.plateTop]];
+  const seg = t * 3;
+  const i = Math.min(2, Math.floor(seg));
+  const u = seg - i;
+  const a = pts[i], b = pts[i+1];
+  return {x:a[0]+(b[0]-a[0])*u, y:a[1]+(b[1]-a[1])*u};
+}
+
+function drawBubble(x,y,text,color,ink='white'){
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x,y,15,0,Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle = ink;
+  ctx.font = 'bold 10px system-ui';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text,x,y);
+}
+
+function drawSmallText(x,y,text){
+  ctx.fillStyle = 'rgba(255,255,255,.86)';
+  roundRect(x-58,y-15,116,26,8,true,false);
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 11px system-ui';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text,x,y-1);
+}
+
+function drawLabels(){
+  ctx.fillStyle = '#475569';
+  ctx.font = 'bold 13px system-ui';
+  ctx.textAlign = 'center';
+  ctx.fillText('セロハン膜', geo.membrane.x + geo.membrane.w/2, 160);
+}
+
+function roundRect(x,y,w,h,r,fill,stroke){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+  if(fill) ctx.fill();
+  if(stroke) ctx.stroke();
+}
+
+function updateUI(){
+  $('leftConcOut').textContent = (+ui.leftConc.value).toFixed(2) + ' M';
+  $('rightConcOut').textContent = (+ui.rightConc.value).toFixed(2) + ' M';
+
+  const v = voltage();
+  if(state.initialV === null) state.initialV = v;
+
+  $('voltageNow').textContent = v.toFixed(2) + ' V';
+  $('voltageInitial').textContent = state.initialV.toFixed(2) + ' V';
+  $('keepRate').textContent = state.initialV > 0 ? (v / state.initialV * 100).toFixed(1) + ' %' : '-- %';
+
+  const min = Math.floor(state.simMin);
+  $('timeText').textContent = min < 60 ? min + '分' : Math.floor(min/60) + '時間' + (min%60) + '分';
+
+  const c = currentConditions();
+  $('leftNowConc').textContent = concentrationFromDensity('left').toFixed(2) + ' M';
+  $('rightNowConc').textContent = concentrationFromDensity('right').toFixed(2) + ' M';
+
+  updateStatus(v);
+  updateExplain(v);
+}
+
+function updateStatus(v){
+  const box = $('statusTags');
+  box.innerHTML = '';
+  const tags = [];
+
+  // 評価は毎フレーム、現在の内部濃度と現在の起電力から判定する。
+  const lcNow = concentrationFromDensity('left');   // 標準配置ではZnSO₄濃度
+  const rcNow = concentrationFromDensity('right');  // 標準配置ではCuSO₄濃度
+
+  if(v < 0.03){
+    tags.push(['発電しない','bad']);
+  }else if(!isStandardDaniell()){
+    tags.push(['不利','bad']);
+  }else if(lcNow > 1.0 && rcNow < 0.6){
+    // Zn²⁺が多く、Cu²⁺が少ない条件。プラス評価は出さない。
+    tags.push(['不利','bad']);
+    if(rcNow < 0.35) tags.push(['消耗が早い','warn']);
+  }else if(rcNow < 0.25){
+    tags.push(['消耗が早い','warn']);
+  }else{
+    if(v > 1.12 && rcNow >= 1.0 && lcNow < rcNow) tags.push(['高出力','good']);
+    if(lcNow >= 0.1 && lcNow <= 0.5 && rcNow >= 1.0) tags.push(['長持ち','good'], ['実験で成功しやすい','good']);
+    if(tags.length === 0) tags.push(['よく発電する','good']);
+  }
+
+  const seen = new Set();
+  for(const [t,cls] of tags){
+    if(seen.has(t)) continue;
+    seen.add(t);
+    const s = document.createElement('span');
+    s.className = 'tag ' + cls;
+    s.textContent = t;
+    box.appendChild(s);
+  }
+}
+
+function updateExplain(v){
+  const lcNow = concentrationFromDensity('left');
+  const rcNow = concentrationFromDensity('right');
+  const lcText = lcNow.toFixed(2);
+  const rcText = rcNow.toFixed(2);
+
+  if(isStandardDaniell()){
+    $('explainReaction').textContent = '亜鉛板では Zn → Zn²⁺ + 2e⁻、銅板では Cu²⁺ + 2e⁻ → Cu の反応が、1組ずつ対応して進みます。';
+    $('explainIon').textContent = 'Cu²⁺がCu原子になった分、SO₄²⁻はセロハン膜を通ってZnSO₄側へ移動します。これにより、水溶液内の電気的な偏りが小さくなります。';
+
+    if(v < 0.03){
+      $('explainMain').textContent = `現在のZnSO₄濃度は約${lcText} M、CuSO₄濃度は約${rcText} Mです。起電力がとても小さく、反応はほぼ止まっています。`;
+    }else if(rcNow < 0.25){
+      $('explainMain').textContent = `現在のZnSO₄濃度は約${lcText} M、CuSO₄濃度は約${rcText} Mです。Cu²⁺が少なくなっているため、銅板でCu原子になる反応が起こりにくく、起電力が下がっています。`;
+    }else if(lcNow > 1.0 && rcNow < 0.6){
+      $('explainMain').textContent = `現在のZnSO₄濃度は約${lcText} M、CuSO₄濃度は約${rcText} Mです。Zn²⁺が多く、Cu²⁺が少ないため、発電には不利な条件です。`;
+    }else if(lcNow >= 0.1 && lcNow <= 0.5 && rcNow >= 1.0){
+      $('explainMain').textContent = `現在のZnSO₄濃度は約${lcText} M、CuSO₄濃度は約${rcText} Mです。ZnSO₄側が薄めで、CuSO₄側が濃いめなので、実験で成功しやすく、長く発電しやすい条件です。`;
+    }else if(Math.abs(lcNow - 1.0) < 0.15 && Math.abs(rcNow - 1.0) < 0.15){
+      $('explainMain').textContent = `現在のZnSO₄濃度は約${lcText} M、CuSO₄濃度は約${rcText} Mです。1.00 M同士に近く、標準的なダニエル電池として安定して発電します。`;
+    }else if(rcNow >= 1.0 && lcNow < rcNow){
+      $('explainMain').textContent = `現在のZnSO₄濃度は約${lcText} M、CuSO₄濃度は約${rcText} Mです。Cu²⁺が十分にあり、Zn²⁺が比較的少ないため、起電力を保ちやすい条件です。`;
+    }else{
+      $('explainMain').textContent = `現在のZnSO₄濃度は約${lcText} M、CuSO₄濃度は約${rcText} Mです。反応が進むとCuSO₄濃度は下がり、ZnSO₄濃度は上がるため、起電力は少しずつ変化します。`;
+    }
+  }else{
+    $('explainMain').textContent = '金属板と水溶液の組み合わせが標準的なダニエル電池から外れているため、反応の進み方が弱くなります。';
+    $('explainReaction').textContent = '電子を出す金属と、電子を受け取るイオンの組み合わせがそろうことが、電池としてはたらく条件です。';
+    $('explainIon').textContent = `現在の左濃度は約${lcText} M、右濃度は約${rcText} Mです。粒子密度は水溶液の濃度を表し、濃度が変われば起電力も変わります。`;
+  }
+}
+
+function resetAll(){
+  state.running = false;
+  state.simMin = 0;
+  state.initialV = null;
+  state.zincLoss = 0;
+  state.copperGain = 0;
+  state.cycleAcc = 0;
+  state.reactionPairs = 0;
+  $('startBtn').textContent = 'スタート';
+  rebuildParticles();
+  updateUI();
+  draw();
+}
+
+function loop(ts){
+  const dt = state.last ? (ts - state.last) / 1000 : 0;
+  state.last = ts;
+  update(Math.min(dt, .05));
+  updateUI();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+$('startBtn').onclick = () => {
+  state.running = !state.running;
+  $('startBtn').textContent = state.running ? '一時停止' : 'スタート';
 };
-document.getElementById('explainBtn').onclick=()=>{explain=!explain; els.explainArea.classList.toggle('hidden',!explain); document.getElementById('explainBtn').textContent=explain?'解説 ON':'解説 OFF'; document.getElementById('explainBtn').classList.toggle('off',!explain);};
-document.getElementById('presetToggleBtn').onclick=()=>{
-  presetVisible=!presetVisible;
-  els.presetArea.classList.toggle('hidden',!presetVisible);
-  document.getElementById('presetToggleBtn').textContent=presetVisible?'プリセット ON':'プリセット OFF';
-  document.getElementById('presetToggleBtn').classList.toggle('off',!presetVisible);
+
+$('resetBtn').onclick = resetAll;
+
+$('explainToggle').onclick = () => {
+  state.showExplain = !state.showExplain;
+  $('explainPanel').style.display = state.showExplain ? 'block' : 'none';
+  $('explainToggle').textContent = state.showExplain ? '解説ON' : '解説OFF';
+  $('explainToggle').classList.toggle('active', state.showExplain);
 };
-function setActivePreset(id){
-  document.querySelectorAll('.presetBtns .btn').forEach(btn=>{
-    const isActive = id && btn.id===id;
-    btn.classList.toggle('active', !!isActive);
-    btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-  });
+
+$('presetToggle').onclick = () => {
+  state.showPreset = !state.showPreset;
+  $('presetBox').classList.toggle('show', state.showPreset);
+  $('presetToggle').textContent = state.showPreset ? 'プリセットON' : 'プリセットOFF';
+  $('presetToggle').classList.toggle('active', state.showPreset);
+};
+
+$('practicalBtn').onclick = () => {
+  ui.leftMetal.value = 'Zn';
+  ui.rightMetal.value = 'Cu';
+  ui.leftSol.value = 'ZnSO4';
+  ui.rightSol.value = 'CuSO4';
+  ui.leftConc.value = '0.50';
+  ui.rightConc.value = '1.00';
+  resetAll();
+};
+
+$('standardBtn').onclick = () => {
+  ui.leftMetal.value = 'Zn';
+  ui.rightMetal.value = 'Cu';
+  ui.leftSol.value = 'ZnSO4';
+  ui.rightSol.value = 'CuSO4';
+  ui.leftConc.value = '1.00';
+  ui.rightConc.value = '1.00';
+  resetAll();
+};
+
+$('weakBtn').onclick = () => {
+  ui.leftMetal.value = 'Zn';
+  ui.rightMetal.value = 'Cu';
+  ui.leftSol.value = 'ZnSO4';
+  ui.rightSol.value = 'CuSO4';
+  ui.leftConc.value = '2.00';
+  ui.rightConc.value = '0.10';
+  resetAll();
+};
+
+for(const el of Object.values(ui)){
+  el.addEventListener('input', resetAll);
+  el.addEventListener('change', resetAll);
 }
-function applyPreset({lm,ls,rm,rs,lc,rc}, activeId=null){
-  running=false;
-  setActivePreset(activeId);
-  document.getElementById('startBtn').textContent='スタート';
-  els.overlay.classList.remove('hidden');
-  els.leftMetal.value=lm; els.leftSol.value=ls;
-  els.rightMetal.value=rm; els.rightSol.value=rs;
-  els.leftConc.value=Number(lc).toFixed(2);
-  els.rightConc.value=Number(rc).toFixed(2);
-  resetSim(); update(); reseed();
-}
-document.getElementById('presetDaniel').onclick=()=>applyPreset({lm:'Zn',ls:'ZnSO4',rm:'Cu',rs:'CuSO4',lc:0.50,rc:1.00}, 'presetDaniel');
-document.getElementById('presetOptimal').onclick=()=>applyPreset({lm:'Zn',ls:'ZnSO4',rm:'Cu',rs:'CuSO4',lc:0.30,rc:2.00}, 'presetOptimal');
-document.getElementById('presetUnfavorable').onclick=()=>applyPreset({lm:'Zn',ls:'ZnSO4',rm:'Cu',rs:'CuSO4',lc:2.00,rc:0.01}, 'presetUnfavorable');
-document.getElementById('presetCuConc').onclick=()=>applyPreset({lm:'Cu',ls:'CuSO4',rm:'Cu',rs:'CuSO4',lc:0.05,rc:2.00}, 'presetCuConc');
-document.getElementById('presetZnConc').onclick=()=>applyPreset({lm:'Zn',ls:'ZnSO4',rm:'Zn',rs:'ZnSO4',lc:0.05,rc:2.00}, 'presetZnConc');
-resetSim(); update(); reseed(); animate();
+
+resetAll();
+$('explainPanel').style.display = state.showExplain ? 'block' : 'none';
+$('explainToggle').textContent = state.showExplain ? '解説ON' : '解説OFF';
+$('explainToggle').classList.toggle('active', state.showExplain);
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>
