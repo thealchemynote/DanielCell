@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ダニエル電池 可視化教材 v19 - 発電状態優先表示</title>
+<title>ダニエル電池 可視化教材 v20 - 1秒1分表示</title>
 <style>
 :root{
   --bg:#f4f1e8;--card:#fffaf0;--ink:#2f2b25;--muted:#6f685e;--line:#d6cbb8;
@@ -59,7 +59,7 @@ select,input[type=range]{width:100%;accent-color:#7b6540}.conc{display:flex;alig
     <div class="meter"><b id="initialVoltage">-- V</b><span>最初の起電力</span></div>
     <div class="meter"><b id="retention">-- %</b><span>電圧維持率</span></div>
     <div class="meter"><b id="dropRate">-- %</b><span>低下率</span></div>
-    <div class="meter"><b id="elapsed">0 s</b><span>経過時間</span></div>
+    <div class="meter"><b id="elapsed">0分</b><span>経過時間（1秒=1分）</span></div>
     <div class="meter"><b id="anode">--</b><span>酸化・負極</span></div>
     <div class="meter"><b id="cathode">--</b><span>還元・正極</span></div>
     <div class="meter"><b id="powerStatus">--</b><span>発電状態</span></div>
@@ -98,12 +98,19 @@ const els=Object.fromEntries(ids.map(id=>[id,document.getElementById(id)]));
 const E0={Cu:0.340,Zn:-0.763};
 const ionName={Cu:'Cu²⁺',Zn:'Zn²⁺'};
 let running=false, explain=false, presetVisible=false;
-let sim={active:false,startTime:0,lastTime:0,initialVoltage:0,leftConc:1,rightConc:1,elapsed:0};
+let sim={active:false,startTime:0,lastTime:0,initialVoltage:0,leftConc:1,rightConc:1,elapsed:0}; // elapsed はシミュレーション上の分数（実時間1秒=1分）
 let state={valid:false,voltage:0,left:null,right:null,anode:null,cathode:null};
 function ionOf(sol){return sol==='CuSO4'?'Cu':'Zn'}
 function sideJa(s){return s==='left'?'左':'右'}
 function nameMetal(m){return m==='Cu'?'銅':'亜鉛'}
 function solLabel(sol){return sol==='CuSO4'?'CuSO₄':'ZnSO₄'}
+
+function formatSimTime(totalMinutes){
+  const m=Math.max(0,Math.floor(totalMinutes||0));
+  const h=Math.floor(m/60);
+  const min=m%60;
+  return h>0 ? `${h}時間${min}分` : `${min}分`;
+}
 function powerLabel(v){ if(v<0.01)return '停止'; if(v<0.05)return 'かなり弱い'; if(v<0.20)return '弱い'; if(v<0.80)return '発電中'; return 'よく発電'; }
 function isEasySuccessCondition(){
   if(!state.valid || !state.anode || !state.cathode)return false;
@@ -247,10 +254,12 @@ function beginSim(){
 function advanceSim(now){
   if(!running || !sim.active || !state.valid || state.voltage<0.01){sim.lastTime=now; return;}
   const dt=Math.min(0.25,(now-sim.lastTime)/1000); sim.lastTime=now; sim.elapsed+=(dt);
-  // 教材用の反応進行モデル：負極側では金属イオン濃度が増え、正極側では金属イオン濃度が減る。
+  // 教材用の反応進行モデル：実時間1秒をシミュレーション上の1分として扱う。
+  // 負極側では金属イオン濃度が増え、正極側では金属イオン濃度が減る。
   // 厳密な電流・体積・電極面積計算ではなく、起電力低下を見せるための近似。
+  const simMinutes=dt;
   const rate=0.010*Math.max(0.05,state.voltage);
-  const delta=rate*dt;
+  const delta=rate*simMinutes;
   if(state.anode.side==='left') sim.leftConc=Math.min(2, sim.leftConc+delta);
   if(state.anode.side==='right') sim.rightConc=Math.min(2, sim.rightConc+delta);
   if(state.cathode.side==='left') sim.leftConc=Math.max(0.000001, sim.leftConc-delta);
@@ -293,7 +302,7 @@ function update(){
   });
   if(!L.valid || !R.valid){
     state={valid:false,voltage:0,left:L,right:R,anode:null,cathode:null};
-    els.voltage.textContent='-- V'; els.initialVoltage.textContent='-- V'; els.retention.textContent='-- %'; els.dropRate.textContent='-- %'; els.elapsed.textContent=Math.round(sim.elapsed||0)+' s'; els.vm.textContent='不成立'; els.anode.textContent='--'; els.cathode.textContent='--'; els.powerStatus.textContent='不成立'; els.flowLabel.textContent='半電池不成立';
+    els.voltage.textContent='-- V'; els.initialVoltage.textContent='-- V'; els.retention.textContent='-- %'; els.dropRate.textContent='-- %'; els.elapsed.textContent=formatSimTime(sim.elapsed); els.vm.textContent='不成立'; els.anode.textContent='--'; els.cathode.textContent='--'; els.powerStatus.textContent='不成立'; els.flowLabel.textContent='半電池不成立';
     els.reactionBox.className='box warn'; els.meaningBox.className='box warn';
     els.reactionText.innerHTML='金属板と同じ金属イオンを含む水溶液を組み合わせると、半電池として整理できます。例：Zn板｜ZnSO₄、Cu板｜CuSO₄。';
     els.meaningText.innerHTML=patternExplanation(L,R,null,null,0);
@@ -308,7 +317,7 @@ function update(){
   els.initialVoltage.textContent=initV.toFixed(2)+' V';
   els.retention.textContent=retain.toFixed(1)+' %';
   els.dropRate.textContent=Math.max(0,100-retain).toFixed(1)+' %';
-  els.elapsed.textContent=Math.round(sim.elapsed||0)+' s';
+  els.elapsed.textContent=formatSimTime(sim.elapsed);
   els.anode.textContent=voltage<0.01?'--':sideJa(ano.side)+' '+nameMetal(ano.m);
   els.cathode.textContent=voltage<0.01?'--':sideJa(cath.side)+' '+nameMetal(cath.m);
   els.powerStatus.textContent=generationStatusLabels().join('・');
